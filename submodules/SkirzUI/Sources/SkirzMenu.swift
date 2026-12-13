@@ -29,7 +29,7 @@ public final class SkirzMenuController: UITableViewController {
     }
 
     private let peerId: Int64
-    private var tab: Tab = .profile
+    private var activeTab: Tab = .profile
     private var sections: [(header: String?, rows: [Row])] = []
     private let switcher = UISegmentedControl(items: Tab.allCases.map(\.title))
     private var observer: NSObjectProtocol?
@@ -58,7 +58,7 @@ public final class SkirzMenuController: UITableViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             barButtonSystemItem: .done, target: self, action: #selector(close))
 
-        switcher.selectedSegmentIndex = tab.rawValue
+        switcher.selectedSegmentIndex = activeTab.rawValue
         switcher.addTarget(self, action: #selector(tabChanged), for: .valueChanged)
         switcher.selectedSegmentTintColor = .systemBlue
 
@@ -84,7 +84,7 @@ public final class SkirzMenuController: UITableViewController {
     }
 
     @objc private func tabChanged() {
-        tab = Tab(rawValue: switcher.selectedSegmentIndex) ?? .profile
+        activeTab = Tab(rawValue: switcher.selectedSegmentIndex) ?? .profile
         reload()
     }
 
@@ -126,7 +126,7 @@ public final class SkirzMenuController: UITableViewController {
 
     private func reload() {
         let current = profile
-        switch tab {
+        switch activeTab {
         case .profile:  sections = profileSections(current)
         case .balances: sections = balanceSections(current)
         case .gifts:    sections = giftSections(current)
