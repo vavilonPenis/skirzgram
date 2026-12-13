@@ -17,6 +17,7 @@ CERT="$SIGN_DIR/certs/fake_cert.pem"
 P12="$SIGN_DIR/certs/fake.p12"
 KEYCHAIN="build.keychain"
 KEYCHAIN_PASS=""
+P12_PASS="skirz"
 
 # ---- certificate --------------------------------------------------------
 # Apple-style CN + Code Signing EKU. The Apple "iPhone Developer" OID
@@ -41,7 +42,9 @@ openssl req -x509 -newkey rsa:2048 -keyout "$KEY" -out "$CERT" \
   -days 3650 -nodes -config "$SIGN_DIR/openssl.cnf"
 echo ">> cert generated: $?"
 
-openssl pkcs12 -export -out "$P12" -inkey "$KEY" -in "$CERT" -passout pass:""
+# -legacy: OpenSSL 3.x defaults to AES-256 PKCS12 which macOS `security` cannot
+# read ("MAC verification failed"). Legacy RC2/3DES/SHA1 is what it understands.
+openssl pkcs12 -export -out "$P12" -inkey "$KEY" -in "$CERT" -passout pass:"$P12_PASS" -legacy
 echo ">> p12 exported: $?"
 
 CERT_B64=$(openssl x509 -in "$CERT" -outform DER | base64 | tr -d '\n')
@@ -57,7 +60,7 @@ security list-keychains -d user -s "$KEYCHAIN" login.keychain
 # -A grants every app access to the private key (no interactive prompt);
 # -T whitelists the signing tools explicitly as well.
 echo ">> importing p12..."
-security import "$P12" -k "$KEYCHAIN" -P "" -A -T /usr/bin/codesign -T /usr/bin/security
+security import "$P12" -k "$KEYCHAIN" -P "$P12_PASS" -A -T /usr/bin/codesign -T /usr/bin/security
 echo ">> import exit: $?"
 
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN" || true
