@@ -67,7 +67,8 @@ workflows:
       - name: Collect artifact
         script: |
           mkdir -p out
-          find Telegram-iOS/build/artifacts -name '*.ipa' -maxdepth 2 -exec cp {} out/SkirzGram.ipa \;
+          find /tmp/artifacts -name '*.ipa' -exec cp {} out/SkirzGram.ipa \; 2>/dev/null || \
+            find Telegram-iOS -name '*.ipa' -exec cp {} out/SkirzGram.ipa \; 2>/dev/null || true
           ls -lh out/
 
     artifacts:
