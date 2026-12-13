@@ -41,13 +41,11 @@ workflows:
         script: |
           cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
 
-      - name: Patch codesigning
-        script: |
-          python3 tools/patch_codesigning.py Telegram-iOS/build-system/Make/BuildConfiguration.py
+      - name: Setup fake codesigning
+        script: bash tools/setup_fake_codesigning.sh /tmp/fake-sign
 
       - name: Install Metal Toolchain
-        script: |
-          xcodebuild -downloadComponent MetalToolchain 2>&1 || true
+        script: xcodebuild -downloadComponent MetalToolchain 2>&1 || true
 
       - name: Build IPA
         script: |
@@ -59,7 +57,7 @@ workflows:
             --configurationPath build-system/skirz-configuration.json \
             --buildNumber 1 \
             --configuration release_arm64 \
-            --xcodeManagedCodesigning \
+            --codesigningInformationPath /tmp/fake-sign \
             --outputBuildArtifactsPath /tmp/artifacts
 
       - name: Collect artifact
