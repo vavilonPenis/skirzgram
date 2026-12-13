@@ -52,14 +52,21 @@ for APP_ID in "${PROFILES[@]}"; do
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>AppIDName</key><string>SkirzGram</string>
+<key>ApplicationIdentifierPrefix</key><array><string>AAAAAAAAAA</string></array>
+<key>CreationDate</key><date>2024-01-01T00:00:00Z</date>
+<key>DeveloperCertificates</key><array/>
 <key>Entitlements</key><dict>
   <key>application-identifier</key><string>${APP_ID}</string>
   <key>aps-environment</key><string>production</string>
   <key>com.apple.developer.team-identifier</key><string>AAAAAAAAAA</string>
+  <key>keychain-access-groups</key><array><string>AAAAAAAAAA.*</string></array>
 </dict>
+<key>ExpirationDate</key><date>2099-01-01T00:00:00Z</date>
 <key>Name</key><string>SkirzGram Profile ${IDX}</string>
+<key>Platform</key><array><string>iOS</string></array>
 <key>TeamIdentifier</key><array><string>AAAAAAAAAA</string></array>
 <key>TeamName</key><string>SkirzGram</string>
+<key>TimeToLive</key><integer>365</integer>
 <key>UUID</key><string>00000000-0000-0000-0000-00000000000${IDX}</string>
 <key>Version</key><integer>1</integer>
 </dict></plist>
