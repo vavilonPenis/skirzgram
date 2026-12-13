@@ -17,24 +17,22 @@ workflows:
         script: |
           cd Telegram-iOS
           P=submodules/TelegramUI/Components/PeerInfo
-          echo "===== NAME: InfoBazel.plist name line ====="
-          grep -nB1 -A1 "CFBundleDisplayName" Telegram/Telegram-iOS/InfoBazel.plist 2>/dev/null
+          echo "===== RATING exact region 1445-1510 ====="
+          sed -n '1445,1510p' $P/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift 2>/dev/null
           echo ""
-          echo "===== RATING: PeerInfoRatingComponent ====="
-          find $P/PeerInfoRatingComponent -name "*.swift" 2>/dev/null
-          echo "--- rating component head ---"
-          head -80 $P/PeerInfoRatingComponent/Sources/*.swift 2>/dev/null
-          echo "--- where rating is used in header/data ---"
-          grep -rn "rating\|Rating" $P/PeerInfoScreen/Sources/PeerInfoData.swift 2>/dev/null | head -30
-          grep -rn "RatingComponent\|starRating\|\.rating" $P/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift 2>/dev/null | head -20
+          echo "===== PHONE row region 176,190 (contact) ====="
+          sed -n '176,190p' $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null
+          echo "--- own-profile phone: settings actions ---"
+          grep -rln "phone\|PhoneNumber\|setupPhone" $P/PeerInfoScreen/Sources/*.swift 2>/dev/null
+          grep -rn "phoneNumber\|\.phone\b\|formatPhoneNumber" $P/PeerInfoScreen/Sources/PeerInfoScreenData.swift $P/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift 2>/dev/null | head -20
           echo ""
-          echo "===== GIFTS: how the pane reads the list ====="
-          grep -n "gifts\|ProfileGiftsContext\|\.filteredGifts\|State" $P/PeerInfoVisualMediaPaneNode/Sources/PeerInfoGiftsPaneNode.swift 2>/dev/null | head -40
+          echo "===== STARGIFT type ====="
+          grep -n "struct StarGift\|enum StarGift\|public struct State\|public enum StarGift\|init(" submodules/TelegramCore/Sources/TelegramEngine/Payments/StarGifts.swift 2>/dev/null | head -40
           echo ""
-          echo "===== PHONE: own number path ====="
-          grep -rn "phone\|phoneNumber" $P/PeerInfoScreen/Sources/PeerInfoData.swift 2>/dev/null | head -20
-          grep -rn "if let phone = user.phone\|user.phone\|cachedData" $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null | head
-          echo "recon2 done"
+          echo "===== STARS balance render ====="
+          grep -rln "balance" submodules/TelegramUI/Components/Stars/StarsBalanceOverlayComponent/Sources/*.swift 2>/dev/null
+          grep -rn "myBalance\|balance\|starsState\|\.balance" submodules/TelegramCore/Sources/TelegramEngine/Payments/Stars.swift 2>/dev/null | head -20
+          echo "recon3 done"
 
   build-ipa:
     name: Build SkirzGram IPA
