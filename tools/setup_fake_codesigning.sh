@@ -60,6 +60,7 @@ for APP_ID in "${PROFILES[@]}"; do
   <key>aps-environment</key><string>production</string>
   <key>com.apple.developer.team-identifier</key><string>AAAAAAAAAA</string>
   <key>keychain-access-groups</key><array><string>AAAAAAAAAA.*</string></array>
+  <key>com.apple.security.application-groups</key><array><string>group.com.skirz.gram</string></array>
 </dict>
 <key>ExpirationDate</key><date>2099-01-01T00:00:00Z</date>
 <key>Name</key><string>SkirzGram Profile ${IDX}</string>
