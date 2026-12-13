@@ -17,6 +17,19 @@ workflows:
         script: |
           cd Telegram-iOS
           P=submodules/TelegramUI/Components/PeerInfo
+          SG=submodules/TelegramCore/Sources/TelegramEngine/Payments/StarGifts.swift
+          GLV=$P/PeerInfoVisualMediaPaneNode/Sources/GiftsListView.swift
+          echo "===== State.StarGift FULL init (2810..2920) ====="
+          awk 'NR>=2810 && NR<=2920 && /public init|gift:|reference:|fromPeer|date:|text:|entities:|nameHidden|savedToProfile|pinnedToTop|convertStars|canUpgrade|canExport|upgradeStars|transferStars|giftAddress|canTransfer|canResale|collectionIds|prepaidUpgrade|upgradeSeparate|dropOriginal|number:|isRefunded|canCraftAt|self\\.|^            \\)/' "$SG" | head -60
+          echo ""
+          echo "===== public getUniqueStarGift wrapper ====="
+          grep -rn "getUniqueStarGift\|func getUniqueStarGift\|cachedUniqueStarGift" submodules/TelegramCore/Sources/TelegramEngine/Payments/TelegramEnginePayments.swift 2>/dev/null
+          echo ""
+          echo "===== GiftsListView closure around stateItems (145..215) ====="
+          sed -n '145,215p' "$GLV" 2>/dev/null
+          echo "recon6 done"
+          echo "===== SKIP OLD BELOW ====="
+          exit 0
           echo "===== TelegramStarRating definition ====="
           grep -rn "struct TelegramStarRating\|final class TelegramStarRating" submodules/TelegramCore --include="*.swift" 2>/dev/null
           F=$(grep -rln "public struct TelegramStarRating\|public final class TelegramStarRating" submodules/TelegramCore --include="*.swift" 2>/dev/null | head -1)
