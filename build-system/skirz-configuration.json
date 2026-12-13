@@ -1,8 +1,8 @@
 {
   "_comment": "Copy to build-system/skirz-configuration.json and fill the four values. api_id/api_hash come from https://my.telegram.org -> API development tools. Without your own pair the build still compiles but login will fail.",
   "bundle_id": "com.skirz.gram",
-  "api_id": "0000000",
-  "api_hash": "00000000000000000000000000000000",
+  "api_id": "31155247",
+  "api_hash": "4c373bf5e72e73d03f91c6c35ba7e233",
   "team_id": "AAAAAAAAAA",
   "app_center_id": "",
   "is_internal_build": "true",
