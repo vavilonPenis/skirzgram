@@ -7,7 +7,7 @@
   "app_center_id": "",
   "is_internal_build": "true",
   "is_appstore_build": "false",
-  "appstore_id": "",
+  "appstore_id": "000000000",
   "app_specific_url_scheme": "skirzgram",
   "premium_iap_product_id": "",
   "enable_siri": false,
