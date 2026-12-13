@@ -1,0 +1,63 @@
+workflows:
+  build-ipa:
+    name: Build SkirzGram IPA
+    instance_type: mac_mini_m1
+    max_build_duration: 180
+
+    cache:
+      cache_paths:
+        - Telegram-iOS
+
+    scripts:
+      - name: Resolve tag
+        script: |
+          TAG=$(cat TELEGRAM_TAG)
+          echo "TAG=$TAG" >> $CM_ENV
+
+      - name: Clone Telegram-iOS
+        script: |
+          if [ ! -d Telegram-iOS/submodules ]; then
+            git clone --recursive --depth 1 \
+              --branch "$TAG" \
+              https://github.com/TelegramMessenger/Telegram-iOS Telegram-iOS
+          fi
+
+      - name: Verify anchors
+        script: python3 tools/verify_anchors.py
+
+      - name: Install SkirzUI module
+        script: cp -R submodules/SkirzUI Telegram-iOS/submodules/SkirzUI
+
+      - name: Add imports
+        script: python3 tools/imports.py --repo Telegram-iOS
+
+      - name: Apply call-site edits
+        script: python3 tools/edits.py --repo Telegram-iOS
+
+      - name: Wire the build graph
+        script: python3 tools/wire.py --repo Telegram-iOS
+
+      - name: Configuration
+        script: |
+          cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
+
+      - name: Install build dependencies
+        script: |
+          cd Telegram-iOS
+          python3 build-system/Make/InstallDependencies.py
+
+      - name: Build IPA
+        script: |
+          cd Telegram-iOS
+          python3 build-system/Make/BuildTelegramBazel.py \
+            --configurationPath build-system/skirz-configuration.json \
+            --skip-codesigning
+
+      - name: Collect artifact
+        script: |
+          mkdir -p out
+          find Telegram-iOS/build/artifacts -name '*.ipa' -maxdepth 2 -exec cp {} out/SkirzGram.ipa \;
+          ls -lh out/
+
+    artifacts:
+      - out/SkirzGram.ipa
