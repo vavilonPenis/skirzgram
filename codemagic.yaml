@@ -17,22 +17,21 @@ workflows:
         script: |
           cd Telegram-iOS
           P=submodules/TelegramUI/Components/PeerInfo
-          echo "===== RATING exact region 1445-1510 ====="
-          sed -n '1445,1510p' $P/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift 2>/dev/null
+          echo "===== TelegramStarRating definition ====="
+          grep -rn "struct TelegramStarRating\|final class TelegramStarRating" submodules/TelegramCore --include="*.swift" 2>/dev/null
+          F=$(grep -rln "public struct TelegramStarRating\|public final class TelegramStarRating" submodules/TelegramCore --include="*.swift" 2>/dev/null | head -1)
+          echo "file: $F"
+          grep -n "public let level\|public let currentLevelStars\|public let stars\|public let nextLevelStars\|public var level\|public var stars\|public init(" "$F" 2>/dev/null | head -20
           echo ""
-          echo "===== PHONE row region 176,190 (contact) ====="
-          sed -n '176,190p' $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null
-          echo "--- own-profile phone: settings actions ---"
-          grep -rln "phone\|PhoneNumber\|setupPhone" $P/PeerInfoScreen/Sources/*.swift 2>/dev/null
-          grep -rn "phoneNumber\|\.phone\b\|formatPhoneNumber" $P/PeerInfoScreen/Sources/PeerInfoScreenData.swift $P/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift 2>/dev/null | head -20
+          echo "===== StarGift.State.StarGift fields (2809-2870) ====="
+          sed -n '2809,2870p' submodules/TelegramCore/Sources/TelegramEngine/Payments/StarGifts.swift 2>/dev/null
           echo ""
-          echo "===== STARGIFT type ====="
-          grep -n "struct StarGift\|enum StarGift\|public struct State\|public enum StarGift\|init(" submodules/TelegramCore/Sources/TelegramEngine/Payments/StarGifts.swift 2>/dev/null | head -40
-          echo ""
-          echo "===== STARS balance render ====="
-          grep -rln "balance" submodules/TelegramUI/Components/Stars/StarsBalanceOverlayComponent/Sources/*.swift 2>/dev/null
-          grep -rn "myBalance\|balance\|starsState\|\.balance" submodules/TelegramCore/Sources/TelegramEngine/Payments/Stars.swift 2>/dev/null | head -20
-          echo "recon3 done"
+          echo "===== own-profile phone display ====="
+          grep -rn "phone" $P/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift 2>/dev/null | head
+          grep -rln "isMyProfile\|PeerInfoScreenLabeledValueItem.*phone\|ItemPhoneNumber" $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null
+          echo "--- is the contact phone row also used for own profile? check isMyProfile around phone ---"
+          sed -n '120,185p' $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null | grep -n "isMyProfile\|func\|user.phone\|data.peer"
+          echo "recon4 done"
 
   build-ipa:
     name: Build SkirzGram IPA
