@@ -46,6 +46,7 @@ workflows:
           cd Telegram-iOS
           python3 build-system/Make/Make.py \
             --cacheDir /tmp/bazel-cache \
+            --overrideXcodeVersion \
             build \
             --configurationPath build-system/skirz-configuration.json \
             --buildNumber 1 \
