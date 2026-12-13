@@ -1,4 +1,47 @@
 workflows:
+  recon:
+    name: Source recon
+    instance_type: mac_mini_m1
+    max_build_duration: 20
+    cache:
+      cache_paths:
+        - Telegram-iOS
+    scripts:
+      - name: Clone if needed
+        script: |
+          TAG=$(cat TELEGRAM_TAG)
+          if [ ! -d Telegram-iOS/submodules ]; then
+            git clone --recursive --depth 1 --branch "$TAG" https://github.com/TelegramMessenger/Telegram-iOS Telegram-iOS
+          fi
+      - name: Recon
+        script: |
+          cd Telegram-iOS
+          echo "===== NAME: plists with CFBundleDisplayName ====="
+          grep -rl "CFBundleDisplayName" Telegram --include="*.plist" 2>/dev/null | head -30
+          echo "----- name values -----"
+          grep -rhA1 "CFBundleDisplayName" Telegram --include="*.plist" 2>/dev/null | head -60
+          echo "----- APP_NAME / app name in build-system -----"
+          grep -rn "APP_NAME\|app_name\|\"Telegram\"\|appName" build-system/Make/*.py versions.json 2>/dev/null | head -20
+          echo ""
+          echo "===== GIFTS: PeerInfo gifts files ====="
+          ls submodules/TelegramUI/Components/PeerInfo/ 2>/dev/null
+          echo "----- ProfileGiftsContext locations -----"
+          grep -rln "class ProfileGiftsContext\|public final class ProfileGiftsContext" submodules --include="*.swift" 2>/dev/null | head
+          echo "----- gift panes in PeerInfo -----"
+          find submodules/TelegramUI/Components/PeerInfo -iname "*gift*" 2>/dev/null | head -20
+          echo "----- where gifts list is read for profile -----"
+          grep -rln "ProfileGiftsContext\|profileGifts" submodules/TelegramUI/Components/PeerInfo --include="*.swift" 2>/dev/null | head
+          echo ""
+          echo "===== STARS: balance display ====="
+          ls submodules/TelegramUI/Components/ 2>/dev/null | grep -i star
+          find submodules -type d -iname "*star*" 2>/dev/null | head -20
+          echo "----- StarsContext state -----"
+          grep -rln "class StarsContext\|public final class StarsContext" submodules --include="*.swift" 2>/dev/null | head
+          echo ""
+          echo "===== RATING: PeerInfo header file size -----"
+          wc -l submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift 2>/dev/null
+          echo "recon done"
+
   build-ipa:
     name: Build SkirzGram IPA
     instance_type: mac_mini_m1
