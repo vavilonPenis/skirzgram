@@ -1,0 +1,8 @@
+# The workflow runs on Linux; a CRLF shell script is a hard failure there.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.swift text eol=lf
+*.md text eol=lf
