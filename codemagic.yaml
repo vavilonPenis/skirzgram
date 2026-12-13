@@ -41,6 +41,10 @@ workflows:
         script: |
           cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
 
+      - name: Patch codesigning
+        script: |
+          python3 tools/patch_codesigning.py Telegram-iOS/build-system/Make/BuildConfiguration.py
+
       - name: Build IPA
         script: |
           cd Telegram-iOS
