@@ -41,10 +41,9 @@ workflows:
         script: |
           cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
 
-      - name: Install build dependencies
+      - name: Check build scripts
         script: |
-          cd Telegram-iOS
-          python3 build-system/Make/InstallDependencies.py
+          ls Telegram-iOS/build-system/Make/ || true
 
       - name: Build IPA
         script: |
