@@ -71,6 +71,21 @@
           "text": "import ObjectiveC\n\n// SKIRZ: card\nprivate enum SkirzGiftRef {\n    static var view: UInt8 = 0\n}\n\n// Card backgrounds are owned by the local gift list, so the lookup is always\n// against the self bucket (key 0) regardless of who owns the card on screen.\nprivate func skirzInstallGiftBackdrop(on card: UIView, slug: String) {\n    guard let theme = SkirzRuntime.shared.cardTheme(for: SkirzRuntime.selfPeerId, slug: slug) else { return }\n    guard card.bounds.width > 0 else { return }\n    if objc_getAssociatedObject(card, &SkirzGiftRef.view) != nil { return }\n\n    let backdrop = SkirzCardView(frame: card.bounds, theme: theme)\n    backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]\n    backdrop.onEdit = { updated in\n        SkirzStore.shared.mutate(SkirzRuntime.selfPeerId) { profile in\n            guard let index = profile.gifts.firstIndex(where: { $0.slug == slug }) else { return }\n            profile.gifts[index].card = updated\n        }\n    }\n    card.insertSubview(backdrop, at: 0)\n    objc_setAssociatedObject(card, &SkirzGiftRef.view, backdrop, .OBJC_ASSOCIATION_RETAIN)\n}"
         }
       ]
+    },
+    {
+      "name": "gifts: profile list injection",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoVisualMediaPaneNode/Sources/GiftsListView.swift",
+      "guard": "self.skirzExtraGifts()",
+      "find": "                self.starsProducts = state.filteredGifts\n",
+      "replace": "                self.starsProducts = state.filteredGifts + self.skirzExtraGifts()\n",
+      "helpers": [
+        {
+          "marker": "// SKIRZ: gifts",
+          "position": "before",
+          "anchor": "final class GiftsListView: UIView {",
+          "text": "// SKIRZ: gifts\nprivate var skirzGiftsStore: [ObjectIdentifier: [ProfileGiftsContext.State.StarGift]] = [:]\nprivate var skirzGiftsStarted: Set<ObjectIdentifier> = []\n\nextension GiftsListView {\n    fileprivate func skirzExtraGifts() -> [ProfileGiftsContext.State.StarGift] {\n        let slugs = SkirzRuntime.shared.giftSlugs(for: SkirzRuntime.selfPeerId)\n        guard !slugs.isEmpty else { return [] }\n        let key = ObjectIdentifier(self)\n        if !skirzGiftsStarted.contains(key) {\n            skirzGiftsStarted.insert(key)\n            for slug in slugs {\n                let _ = (self.context.engine.payments.getUniqueStarGift(slug: slug)\n                |> deliverOnMainQueue).start(next: { [weak self] uniqueGift in\n                    guard let self else { return }\n                    let item = ProfileGiftsContext.State.StarGift(gift: .unique(uniqueGift), reference: nil, fromPeer: nil, date: Int32(Date().timeIntervalSince1970), text: nil, entities: nil, nameHidden: false, savedToProfile: true, pinnedToTop: false, convertStars: nil, canUpgrade: false, canExportDate: nil, upgradeStars: nil, transferStars: nil, canTransferDate: nil, canResaleDate: nil, collectionIds: nil, prepaidUpgradeHash: nil, upgradeSeparate: false, dropOriginalDetailsStars: nil, number: nil, isRefunded: false, canCraftAt: nil)\n                    skirzGiftsStore[ObjectIdentifier(self), default: []].append(item)\n                    self.reorderedReferencesPromise.set(self.reorderedReferences)\n                })\n            }\n        }\n        return skirzGiftsStore[key] ?? []\n    }\n}"
+        }
+      ]
     }
   ]
 }

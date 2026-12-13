@@ -86,6 +86,14 @@ public final class SkirzRuntime {
             .sorted { $0.addedAt < $1.addedAt }
     }
 
+    /// Slugs the user added in the menu, in add order. The gift list hook
+    /// resolves each against the server and appends the real gift.
+    public func giftSlugs(for peerId: Int64) -> [String] {
+        (SkirzStore.shared.profile(for: peerId)?.gifts ?? [])
+            .sorted { $0.addedAt < $1.addedAt }
+            .map { $0.slug }
+    }
+
     public func cardTheme(for peerId: Int64, slug: String) -> SkirzCardTheme? {
         if let theme = SkirzStore.shared.profile(for: peerId)?.gifts
             .first(where: { $0.slug == slug })?
