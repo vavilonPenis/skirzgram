@@ -7,6 +7,7 @@ workflows:
     cache:
       cache_paths:
         - Telegram-iOS
+        - /Users/builder/bazel-disk-cache
 
     scripts:
       - name: Resolve tag
@@ -55,7 +56,7 @@ workflows:
         script: |
           cd Telegram-iOS
           python3 build-system/Make/Make.py \
-            --cacheDir /tmp/bazel-cache \
+            --cacheDir /Users/builder/bazel-disk-cache \
             --overrideXcodeVersion \
             build \
             --configurationPath build-system/skirz-configuration.json \
