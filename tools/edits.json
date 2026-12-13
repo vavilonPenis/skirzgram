@@ -4,24 +4,17 @@
     {
       "name": "header: premium badge",
       "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
-      "guard": "SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).premium",
+      "guard": "SkirzRuntime.shared.badge(for: SkirzRuntime.selfPeerId",
       "find": "            } else if peer.isPremium && !premiumConfiguration.isPremiumDisabled && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {",
-      "replace": "            } else if SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).premium && !premiumConfiguration.isPremiumDisabled && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {",
-      "helpers": [
-        {
-          "marker": "// SKIRZ: key",
-          "position": "before",
-          "anchor": "final class PeerInfoHeaderNode: ASDisplayNode {",
-          "text": "// SKIRZ: key\n// Stable 56-bit key for a peer: namespace in the top three bits, id below.\n// Self is always key 0 so the sheet can decorate \"my profile\" without waiting\n// for an account id to arrive.\nprivate func skirzKey(_ peerId: PeerId, isSelf: Bool = false) -> Int64 {\n    if isSelf {\n        return SkirzRuntime.selfPeerId\n    }\n    let namespace = Int64(peerId.namespace._internalGetInt32Value() & 0x7)\n    return (namespace << 56) | (peerId.id._internalGetInt64Value() & 0x00FFFFFFFFFFFFFF)\n}"
-        }
-      ]
+      "replace": "            } else if SkirzRuntime.shared.badge(for: SkirzRuntime.selfPeerId, real: (peer.isPremium, peer.isVerified)).premium && !premiumConfiguration.isPremiumDisabled && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {",
+      "helpers": []
     },
     {
       "name": "header: verified badge",
       "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
-      "guard": "if SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).verified {",
+      "guard": "SkirzRuntime.shared.badge(for: SkirzRuntime.selfPeerId, real: (peer.isPremium, peer.isVerified)).verified",
       "find": "            if peer.isVerified {\n                credibilityIcon = .verified\n            }",
-      "replace": "            if SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).verified {\n                credibilityIcon = .verified\n            }",
+      "replace": "            if SkirzRuntime.shared.badge(for: SkirzRuntime.selfPeerId, real: (peer.isPremium, peer.isVerified)).verified {\n                credibilityIcon = .verified\n            }",
       "helpers": []
     },
     {
@@ -29,30 +22,23 @@
       "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
       "guard": "let skirzBadge = SkirzRuntime.shared.badge",
       "find": "        if let peer = peer {\n            isPremium = peer.isPremium\n            isVerified = peer.isVerified\n            isFake = peer.isFake || peer.isScam\n        }",
-      "replace": "        if let peer = peer {\n            let skirzBadge = SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified))\n            isPremium = skirzBadge.premium\n            isVerified = skirzBadge.verified\n            isFake = peer.isFake || peer.isScam\n        }",
+      "replace": "        if let peer = peer {\n            let skirzBadge = SkirzRuntime.shared.badge(for: SkirzRuntime.selfPeerId, real: (peer.isPremium, peer.isVerified))\n            isPremium = skirzBadge.premium\n            isVerified = skirzBadge.verified\n            isFake = peer.isFake || peer.isScam\n        }",
       "helpers": []
     },
     {
       "name": "items: phone row",
       "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoProfileItems.swift",
-      "guard": "SkirzRuntime.shared.phone(for: skirzKey(user.id, isSelf: isMyProfile)",
+      "guard": "SkirzRuntime.shared.phone(for: SkirzRuntime.selfPeerId",
       "find": "        if let phone = user.phone {",
-      "replace": "        if let phone = SkirzRuntime.shared.phone(for: skirzKey(user.id, isSelf: isMyProfile), real: user.phone) {",
-      "helpers": [
-        {
-          "marker": "// SKIRZ: key",
-          "position": "before",
-          "anchor": "func infoItems(",
-          "text": "// SKIRZ: key\n// Stable 56-bit key for a peer: namespace in the top three bits, id below.\n// Self is always key 0 so the sheet can decorate \"my profile\" without waiting\n// for an account id to arrive.\nprivate func skirzKey(_ peerId: PeerId, isSelf: Bool = false) -> Int64 {\n    if isSelf {\n        return SkirzRuntime.selfPeerId\n    }\n    let namespace = Int64(peerId.namespace._internalGetInt32Value() & 0x7)\n    return (namespace << 56) | (peerId.id._internalGetInt64Value() & 0x00FFFFFFFFFFFFFF)\n}"
-        }
-      ]
+      "replace": "        if let phone = SkirzRuntime.shared.phone(for: SkirzRuntime.selfPeerId, real: user.phone) {",
+      "helpers": []
     },
     {
       "name": "items: username row",
       "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoProfileItems.swift",
-      "guard": "SkirzRuntime.shared.username(for: skirzKey(user.id, isSelf: isMyProfile)",
+      "guard": "SkirzRuntime.shared.username(for: SkirzRuntime.selfPeerId",
       "find": "        if let mainUsername = user.addressName {",
-      "replace": "        if let mainUsername = SkirzRuntime.shared.username(for: skirzKey(user.id, isSelf: isMyProfile), real: user.addressName) {",
+      "replace": "        if let mainUsername = SkirzRuntime.shared.username(for: SkirzRuntime.selfPeerId, real: user.addressName) {",
       "helpers": []
     },
     {
