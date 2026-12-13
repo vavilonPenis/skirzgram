@@ -41,16 +41,15 @@ workflows:
         script: |
           cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
 
-      - name: Check build scripts
-        script: |
-          ls Telegram-iOS/build-system/Make/ || true
-
-      - name: Build IPA
+      - name: Show Make.py help
         script: |
           cd Telegram-iOS
-          python3 build-system/Make/BuildTelegramBazel.py \
-            --configurationPath build-system/skirz-configuration.json \
-            --skip-codesigning
+          cat build-system/Make/CLAUDE.md || true
+          echo "---HELP---"
+          python3 build-system/Make/Make.py --help 2>&1 || true
+
+      - name: Build IPA
+        script: echo "skipped for now - checking Make.py args"
 
       - name: Collect artifact
         script: |
