@@ -45,6 +45,10 @@ workflows:
         script: |
           python3 tools/patch_codesigning.py Telegram-iOS/build-system/Make/BuildConfiguration.py
 
+      - name: Install Metal Toolchain
+        script: |
+          xcodebuild -downloadComponent MetalToolchain 2>&1 || true
+
       - name: Build IPA
         script: |
           cd Telegram-iOS
