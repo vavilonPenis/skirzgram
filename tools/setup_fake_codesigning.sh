@@ -19,6 +19,9 @@ openssl req -x509 -newkey rsa:2048 \
 
 openssl pkcs12 -export -out "$P12" -inkey "$KEY" -in "$CERT" -passout pass:""
 
+# Export cert as base64 DER for embedding in provisioning profiles
+CERT_B64=$(openssl x509 -in "$CERT" -outform DER | base64 | tr -d '\n')
+
 # Import into a dedicated keychain so codesign can find it
 security create-keychain -p "" build.keychain 2>/dev/null || true
 security list-keychains -d user -s build.keychain "$(security list-keychains -d user | tr -d '"')"
@@ -54,7 +57,7 @@ for APP_ID in "${PROFILES[@]}"; do
 <key>AppIDName</key><string>SkirzGram</string>
 <key>ApplicationIdentifierPrefix</key><array><string>AAAAAAAAAA</string></array>
 <key>CreationDate</key><date>2024-01-01T00:00:00Z</date>
-<key>DeveloperCertificates</key><array/>
+<key>DeveloperCertificates</key><array><data>${CERT_B64}</data></array>
 <key>Entitlements</key><dict>
   <key>application-identifier</key><string>${APP_ID}</string>
   <key>aps-environment</key><string>production</string>
