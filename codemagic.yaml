@@ -48,6 +48,8 @@ workflows:
         script: |
           xcodebuild -downloadComponent MetalToolchain 2>&1 || true
           brew install ccache 2>&1 || true
+          sudo ln -sf /opt/homebrew/bin/ccache /usr/local/bin/ccache 2>/dev/null || ln -sf /opt/homebrew/bin/ccache /usr/local/bin/ccache 2>/dev/null || true
+          ls -la /usr/local/bin/ccache || true
 
       - name: Build IPA
         script: |
