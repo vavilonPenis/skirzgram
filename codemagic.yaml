@@ -41,13 +41,17 @@ workflows:
         script: |
           cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
 
-      - name: Build IPA help
+      - name: Build IPA
         script: |
           cd Telegram-iOS
-          python3 build-system/Make/Make.py build --help 2>&1 || true
-
-      - name: Build IPA
-        script: echo "skipped"
+          python3 build-system/Make/Make.py \
+            --cacheDir /tmp/bazel-cache \
+            build \
+            --configurationPath build-system/skirz-configuration.json \
+            --buildNumber 1 \
+            --configuration release_arm64 \
+            --xcodeManagedCodesigning \
+            --outputBuildArtifactsPath /tmp/artifacts
 
       - name: Collect artifact
         script: |
