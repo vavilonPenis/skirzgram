@@ -44,8 +44,10 @@ workflows:
       - name: Setup fake codesigning
         script: bash tools/setup_fake_codesigning.sh /tmp/fake-sign
 
-      - name: Install Metal Toolchain
-        script: xcodebuild -downloadComponent MetalToolchain 2>&1 || true
+      - name: Install dependencies
+        script: |
+          xcodebuild -downloadComponent MetalToolchain 2>&1 || true
+          brew install ccache 2>&1 || true
 
       - name: Build IPA
         script: |
