@@ -10,6 +10,14 @@
       "helpers": []
     },
     {
+      "name": "header: star rating",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
+      "guard": "SkirzRuntime.shared.rating(for: SkirzRuntime.selfPeerId",
+      "find": "        if let cachedData = cachedData as? CachedUserData, let starRating = cachedData.starRating {\n            self.currentStarRating = starRating\n            self.currentPendingStarRating = cachedData.pendingStarRating\n        } else {\n            self.currentStarRating = nil\n            self.currentPendingStarRating = nil\n        }",
+      "replace": "        if let cachedData = cachedData as? CachedUserData, let starRating = cachedData.starRating {\n            self.currentStarRating = starRating\n            self.currentPendingStarRating = cachedData.pendingStarRating\n        } else {\n            self.currentStarRating = nil\n            self.currentPendingStarRating = nil\n        }\n        if let skirzRating = SkirzRuntime.shared.rating(for: SkirzRuntime.selfPeerId, real: nil) {\n            self.currentStarRating = TelegramStarRating(level: Int32(skirzRating.level), currentLevelStars: Int64(skirzRating.levelStart), stars: Int64(skirzRating.points), nextLevelStars: skirzRating.nextThreshold.map(Int64.init))\n            self.currentPendingStarRating = nil\n        }",
+      "helpers": []
+    },
+    {
       "name": "header: verified badge",
       "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
       "guard": "SkirzRuntime.shared.badge(for: SkirzRuntime.selfPeerId, real: (peer.isPremium, peer.isVerified)).verified",

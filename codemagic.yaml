@@ -76,6 +76,18 @@ workflows:
         script: |
           cp build-system/skirz-configuration.json Telegram-iOS/build-system/skirz-configuration.json
 
+      - name: Rebrand app name
+        script: |
+          cd Telegram-iOS
+          python3 - <<'PY'
+          import re
+          p = "Telegram/Telegram-iOS/InfoBazel.plist"
+          s = open(p, encoding="utf-8").read()
+          s2 = re.sub(r'(<key>CFBundleDisplayName</key>\s*<string>)\$\{APP_NAME\}(</string>)', r'\1SkirzGram\2', s)
+          open(p, "w", encoding="utf-8").write(s2)
+          print("rebrand: changed" if s2 != s else "rebrand: NO CHANGE (pattern not found)")
+          PY
+
       - name: Setup fake codesigning
         script: bash tools/setup_fake_codesigning.sh /tmp/fake-sign
 
