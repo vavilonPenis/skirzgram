@@ -11,11 +11,13 @@ KEY="$SIGN_DIR/certs/fake_key.pem"
 CERT="$SIGN_DIR/certs/fake_cert.pem"
 P12="$SIGN_DIR/certs/fake.p12"
 
-# Self-signed certificate with Apple-style CN so codesign accepts it
+# Self-signed certificate with Code Signing EKU so security find-identity -p codesigning finds it
 openssl req -x509 -newkey rsa:2048 \
   -keyout "$KEY" -out "$CERT" \
   -days 3650 -nodes \
-  -subj "/O=AAAAAAAAAA/CN=iPhone Developer: SkirzGram (AAAAAAAAAA)"
+  -subj "/O=AAAAAAAAAA/CN=iPhone Developer: SkirzGram (AAAAAAAAAA)" \
+  -addext "keyUsage=critical,digitalSignature" \
+  -addext "extendedKeyUsage=codeSigning"
 
 openssl pkcs12 -export -out "$P12" -inkey "$KEY" -in "$CERT" -passout pass:""
 
@@ -25,10 +27,14 @@ CERT_B64=$(openssl x509 -in "$CERT" -outform DER | base64 | tr -d '\n')
 # Import into a dedicated keychain so codesign can find it
 security create-keychain -p "" build.keychain 2>/dev/null || true
 security list-keychains -d user -s build.keychain "$(security list-keychains -d user | tr -d '"')"
+security default-keychain -s build.keychain
 security set-keychain-settings -t 3600 -u build.keychain
 security unlock-keychain -p "" build.keychain
-security import "$P12" -k build.keychain -T /usr/bin/codesign -P "" 2>/dev/null || true
-security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain 2>/dev/null || true
+security import "$P12" -k build.keychain -T /usr/bin/codesign -T /usr/bin/security -P "" 2>/dev/null || true
+security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "" build.keychain 2>/dev/null || true
+# Verify identity is found
+echo "=== Code signing identities ==="
+security find-identity -v -p codesigning build.keychain || true
 
 # Generate DER-encoded fake .mobileprovision for each extension
 # application-identifier suffix determines how Make.py names the file
