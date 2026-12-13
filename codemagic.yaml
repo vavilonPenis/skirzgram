@@ -29,9 +29,14 @@ workflows:
           echo "===== own-profile phone display ====="
           grep -rn "phone" $P/PeerInfoScreen/Sources/PeerInfoSettingsItems.swift 2>/dev/null | head
           grep -rln "isMyProfile\|PeerInfoScreenLabeledValueItem.*phone\|ItemPhoneNumber" $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null
-          echo "--- is the contact phone row also used for own profile? check isMyProfile around phone ---"
-          sed -n '120,185p' $P/PeerInfoScreen/Sources/PeerInfoProfileItems.swift 2>/dev/null | grep -n "isMyProfile\|func\|user.phone\|data.peer"
-          echo "recon4 done"
+          echo "===== GIFT by slug resolution API ====="
+          grep -rn "func getUniqueStarGift\|func getUniqueGift\|UniqueGift(slug\|resolveStarGift\|slug:" submodules/TelegramCore/Sources/TelegramEngine/Payments/StarGifts.swift 2>/dev/null | head -20
+          grep -rln "getUniqueStarGift\|getUniqueGift" submodules/TelegramCore --include="*.swift" 2>/dev/null | head
+          echo "--- ProfileGiftsContext.State def ---"
+          grep -n "public final class ProfileGiftsContext\|public struct State\|public var gifts\|public let gifts\|dataState\|public enum DataState\|public init(" submodules/TelegramCore/Sources/TelegramEngine/Payments/StarGifts.swift 2>/dev/null | sed -n '1,40p'
+          echo "--- GiftsListView reads state ---"
+          grep -n "profileGifts\|\.state\|currentState\|\.gifts\|func update\|ListView\|items" submodules/TelegramUI/Components/PeerInfo/PeerInfoVisualMediaPaneNode/Sources/GiftsListView.swift 2>/dev/null | head -40
+          echo "recon5 done"
 
   build-ipa:
     name: Build SkirzGram IPA
