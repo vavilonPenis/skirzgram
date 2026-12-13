@@ -1,0 +1,8 @@
+Telegram-iOS/
+work/
+_mock/
+out/
+skirz-manual/
+*.ipa
+.DS_Store
+__pycache__/

@@ -1,0 +1,9 @@
+{
+  "_comment": "Files that must import SkirzUI before tools/edits.py can compile. Every path is confirmed present in release-13.2.",
+  "imports": [
+    "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
+    "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoProfileItems.swift",
+    "submodules/TelegramUI/Components/TabBarComponent/Sources/TabBarComponent.swift",
+    "submodules/TelegramUI/Components/Gifts/GiftItemComponent/Sources/GiftItemComponent.swift"
+  ]
+}

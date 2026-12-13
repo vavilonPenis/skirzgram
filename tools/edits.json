@@ -1,0 +1,82 @@
+{
+  "_comment": "Exact upstream text for release-13.2. Every `find` must match exactly once or edits.py aborts that file.",
+  "edits": [
+    {
+      "name": "header: premium badge",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
+      "guard": "SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).premium",
+      "find": "            } else if peer.isPremium && !premiumConfiguration.isPremiumDisabled && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {",
+      "replace": "            } else if SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).premium && !premiumConfiguration.isPremiumDisabled && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {",
+      "helpers": [
+        {
+          "marker": "// SKIRZ: key",
+          "position": "before",
+          "anchor": "final class PeerInfoHeaderNode: ASDisplayNode {",
+          "text": "// SKIRZ: key\n// Stable 56-bit key for a peer: namespace in the top three bits, id below.\n// Self is always key 0 so the sheet can decorate \"my profile\" without waiting\n// for an account id to arrive.\nprivate func skirzKey(_ peerId: PeerId, isSelf: Bool = false) -> Int64 {\n    if isSelf {\n        return SkirzRuntime.selfPeerId\n    }\n    let namespace = Int64(peerId.namespace._internalGetInt32Value() & 0x7)\n    return (namespace << 56) | (peerId.id._internalGetInt64Value() & 0x00FFFFFFFFFFFFFF)\n}"
+        }
+      ]
+    },
+    {
+      "name": "header: verified badge",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
+      "guard": "if SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).verified {",
+      "find": "            if peer.isVerified {\n                credibilityIcon = .verified\n            }",
+      "replace": "            if SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified)).verified {\n                credibilityIcon = .verified\n            }",
+      "helpers": []
+    },
+    {
+      "name": "header: title width flags",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoHeaderNode.swift",
+      "guard": "let skirzBadge = SkirzRuntime.shared.badge",
+      "find": "        if let peer = peer {\n            isPremium = peer.isPremium\n            isVerified = peer.isVerified\n            isFake = peer.isFake || peer.isScam\n        }",
+      "replace": "        if let peer = peer {\n            let skirzBadge = SkirzRuntime.shared.badge(for: skirzKey(peer.id, isSelf: self.isMyProfile), real: (peer.isPremium, peer.isVerified))\n            isPremium = skirzBadge.premium\n            isVerified = skirzBadge.verified\n            isFake = peer.isFake || peer.isScam\n        }",
+      "helpers": []
+    },
+    {
+      "name": "items: phone row",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoProfileItems.swift",
+      "guard": "SkirzRuntime.shared.phone(for: skirzKey(user.id, isSelf: isMyProfile)",
+      "find": "        if let phone = user.phone {",
+      "replace": "        if let phone = SkirzRuntime.shared.phone(for: skirzKey(user.id, isSelf: isMyProfile), real: user.phone) {",
+      "helpers": [
+        {
+          "marker": "// SKIRZ: key",
+          "position": "before",
+          "anchor": "func infoItems(",
+          "text": "// SKIRZ: key\n// Stable 56-bit key for a peer: namespace in the top three bits, id below.\n// Self is always key 0 so the sheet can decorate \"my profile\" without waiting\n// for an account id to arrive.\nprivate func skirzKey(_ peerId: PeerId, isSelf: Bool = false) -> Int64 {\n    if isSelf {\n        return SkirzRuntime.selfPeerId\n    }\n    let namespace = Int64(peerId.namespace._internalGetInt32Value() & 0x7)\n    return (namespace << 56) | (peerId.id._internalGetInt64Value() & 0x00FFFFFFFFFFFFFF)\n}"
+        }
+      ]
+    },
+    {
+      "name": "items: username row",
+      "file": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoProfileItems.swift",
+      "guard": "SkirzRuntime.shared.username(for: skirzKey(user.id, isSelf: isMyProfile)",
+      "find": "        if let mainUsername = user.addressName {",
+      "replace": "        if let mainUsername = SkirzRuntime.shared.username(for: skirzKey(user.id, isSelf: isMyProfile), real: user.addressName) {",
+      "helpers": []
+    },
+    {
+      "name": "tabbar: triple tap",
+      "file": "submodules/TelegramUI/Components/TabBarComponent/Sources/TabBarComponent.swift",
+      "guard": "SkirzTapCounter.shared.registerTap(",
+      "find": "                        if !handledDoubleTap {\n                            if item.doubleTapAction != nil {",
+      "replace": "                        if SkirzTapCounter.shared.registerTap(\"\\(selectionGestureState.itemId)\") {\n                            SkirzMenuController.presentFromTop(peerId: SkirzRuntime.selfPeerId)\n                            return\n                        }\n                        if !handledDoubleTap {\n                            if item.doubleTapAction != nil {",
+      "helpers": []
+    },
+    {
+      "name": "gift card: backdrop",
+      "file": "submodules/TelegramUI/Components/Gifts/GiftItemComponent/Sources/GiftItemComponent.swift",
+      "guard": "skirzInstallGiftBackdrop(",
+      "find": "                self.ribbonText.view?.accessibilityElementsHidden = true\n            }\n            \n            return size",
+      "replace": "                self.ribbonText.view?.accessibilityElementsHidden = true\n            }\n            \n            if case let .uniqueGift(gift, _) = component.subject {\n                skirzInstallGiftBackdrop(on: self, slug: gift.slug)\n            }\n            return size",
+      "helpers": [
+        {
+          "marker": "// SKIRZ: card",
+          "position": "before",
+          "anchor": "public final class GiftItemComponent: Component {",
+          "text": "import ObjectiveC\n\n// SKIRZ: card\nprivate enum SkirzGiftRef {\n    static var view: UInt8 = 0\n}\n\n// Card backgrounds are owned by the local gift list, so the lookup is always\n// against the self bucket (key 0) regardless of who owns the card on screen.\nprivate func skirzInstallGiftBackdrop(on card: UIView, slug: String) {\n    guard let theme = SkirzRuntime.shared.cardTheme(for: SkirzRuntime.selfPeerId, slug: slug) else { return }\n    guard card.bounds.width > 0 else { return }\n    if objc_getAssociatedObject(card, &SkirzGiftRef.view) != nil { return }\n\n    let backdrop = SkirzCardView(frame: card.bounds, theme: theme)\n    backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]\n    backdrop.onEdit = { updated in\n        SkirzStore.shared.mutate(SkirzRuntime.selfPeerId) { profile in\n            guard let index = profile.gifts.firstIndex(where: { $0.slug == slug }) else { return }\n            profile.gifts[index].card = updated\n        }\n    }\n    card.insertSubview(backdrop, at: 0)\n    objc_setAssociatedObject(card, &SkirzGiftRef.view, backdrop, .OBJC_ASSOCIATION_RETAIN)\n}"
+        }
+      ]
+    }
+  ]
+}
