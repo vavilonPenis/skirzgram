@@ -32,7 +32,7 @@ security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain 2>
 PROFILES=(
   "AAAAAAAAAA.com.skirz.gram"
   "AAAAAAAAAA.com.skirz.gram.Widget"
-  "AAAAAAAAAA.com.skirz.gram.Intents"
+  "AAAAAAAAAA.com.skirz.gram.SiriIntents"
   "AAAAAAAAAA.com.skirz.gram.NotificationContent"
   "AAAAAAAAAA.com.skirz.gram.NotificationService"
   "AAAAAAAAAA.com.skirz.gram.Share"
